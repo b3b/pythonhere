@@ -106,7 +106,7 @@ jobs:
       - name: Prepare APK release assets
         id: apk
         run: |
-          apk_name="pythonhere-${GITHUB_REF_NAME}-arm64-v8a-release.apk"
+          apk_name="pythonhere-${GITHUB_REF_NAME}-arm64-v8a_armeabi-v7a-release.apk"
           apk="$(find bin -name '*.apk' -type f | head -n 1)"
 
           if [[ -z "$apk" ]]; then
@@ -117,6 +117,7 @@ jobs:
           sudo ls -l "$apk"
           sudo cp "$apk" "${apk_name}"
           sudo chown "$(id -u):$(id -g)" "${apk_name}"
+          python3 scripts/check-android-apk-abis.py "${apk_name}"
           sha256sum "${apk_name}" > "${apk_name}.sha256"
           echo "filename=${apk_name}" >> "$GITHUB_OUTPUT"
           echo "sha256=${apk_name}.sha256" >> "$GITHUB_OUTPUT"
