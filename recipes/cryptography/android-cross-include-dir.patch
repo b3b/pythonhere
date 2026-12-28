@@ -1,0 +1,17 @@
+--- a/src/rust/cryptography-cffi/build.rs
++++ b/src/rust/cryptography-cffi/build.rs
+@@ -49,12 +49,4 @@
+     println!("cargo:rustc-cfg=python_implementation=\"{python_impl}\"");
+-    let python_includes = run_python_script(
+-        &python,
+-        "import os; \
+-         import setuptools.dist; \
+-         import setuptools.command.build_ext; \
+-         b = setuptools.command.build_ext.build_ext(setuptools.dist.Distribution()); \
+-         b.finalize_options(); \
+-         print(os.pathsep.join(b.include_dirs), end='')",
+-    )
+-    .unwrap();
++    println!("cargo:rerun-if-env-changed=INCLUDEPY");
++    let python_includes = env::var("INCLUDEPY").expect("p4a target Python headers");
+     let openssl_c = Path::new(&out_dir).join("_openssl.c");
