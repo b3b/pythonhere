@@ -10,6 +10,21 @@ To test a single architecture, run one of these commands::
     APP_ANDROID_ARCHS=armeabi-v7a buildozer android debug
     APP_ANDROID_ARCHS=x86_64 buildozer android debug
 
+Offline icons
+-------------
+
+The ``pythonhere_icons`` recipe downloads and caches Google's classic
+Material Icons font, codepoints and Apache 2.0 license. Update the pinned
+upstream revision and ``sources.sha256`` together.
+
+The APK check verifies that both ARM bundles contain the Python module
+and all three assets.
+
+See ``examples/icons.md`` for usage and the interactive icon browser.
+
+APK verification
+----------------
+
 Check the combined APK with Python 3.10 or newer::
 
     python3 scripts/check-android-apk-abis.py bin/*-arm64-v8a_armeabi-v7a-debug.apk

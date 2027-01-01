@@ -42,6 +42,11 @@ def apk_files():
             files[f"lib/{abi}/lib{lib}.so"] = header
         modules = {
             RUST: header,
+            SITE + "icons_here/__init__.pyc": b"code",
+            SITE + "icons_here/fonts/material/MaterialIcons-Regular.ttf": b"font",
+            SITE
+            + "icons_here/fonts/material/MaterialIcons-Regular.codepoints": b"mic e029",
+            SITE + "icons_here/fonts/material/LICENSE": b"Apache License",
             f"_python_bundle/modules/x.cpython-314-{target}.so": header,
         }
         if abi == ARM64:
@@ -109,6 +114,16 @@ def test_hidden_or_malformed_libraries(tmp_path, apk_files):
     assert "unmarked: native file outside ABI" in result.stdout
     assert "truncated ELF header" in result.stdout
     assert "stdlib.zip!hidden.so" in result.stdout
+
+
+def test_icons_required_in_each_bundle(tmp_path, apk_files):
+    icons = SITE + "icons_here/"
+    del apk_files[f"lib/{ARM32}/libpybundle.so"][icons + "__init__.pyc"]
+    apk_files[f"lib/{ARM64}/libpybundle.so"][icons + "fonts/material/LICENSE"] = b""
+    result = audit(tmp_path, apk_files)
+    assert result.returncode == 1
+    assert "__init__.pyc: missing icon file" in result.stdout
+    assert "LICENSE: empty icon file" in result.stdout
 
 
 def test_wrong_cpython_filename_even_with_correct_header(tmp_path, apk_files):

@@ -13,6 +13,13 @@ PYTHON_SUFFIX = re.compile(r"(\.cpython-\d+[a-z]*)-(.+)\.so$")
 MACHINES = {40: "ARM", 183: "AArch64", 62: "x86-64", 3: "x86"}
 BUNDLE = "libpybundle.so"
 SITE = "_python_bundle/site-packages/"
+ICONS = SITE + "icons_here/"
+ICON_FILES = {
+    ICONS + "__init__.pyc",
+    ICONS + "fonts/material/MaterialIcons-Regular.ttf",
+    ICONS + "fonts/material/MaterialIcons-Regular.codepoints",
+    ICONS + "fonts/material/LICENSE",
+}
 LITERT = SITE + "litert_lm/liblitert-lm.so"
 RUST = SITE + "cryptography/hazmat/bindings/_rust.abi3.so"
 REQUIRED = {"libmain.so", "libpython3.so", "libmidi.so", "libcrypto.so", "libssl.so"}
@@ -81,9 +88,14 @@ def inspect_tar(stream, path, abi, errors):
             if name in seen:
                 errors.append(f"{full_path}: duplicate archive entry")
             seen.add(name)
+            if name in ICON_FILES and not member.size:
+                errors.append(f"{full_path}: empty icon file")
             with archive.extractfile(member) as child:
                 if inspect_file(child, full_path, abi, errors):
                     native.add(name)
+    if abi:
+        for missing in sorted(ICON_FILES - seen):
+            errors.append(f"{path}!{missing}: missing icon file")
     if abi == "armeabi-v7a" and any(
         name.startswith((SITE + "litert_lm/", SITE + "litert_lm_api-")) for name in seen
     ):
